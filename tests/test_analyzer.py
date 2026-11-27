@@ -13,6 +13,12 @@ def _log(lines):
             f.write(json.dumps(l) + "\n")
     return path
 
+def _log_raw(lines):
+    fd, path = tempfile.mkstemp(suffix=".jsonl")
+    with os.fdopen(fd, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    return path
+
 def test_totals_and_buckets():
     path = _log([
         {"id": "a", "tag": "x", "model": "m", "input_tokens": 1_000_000, "output_tokens": 0},
@@ -30,3 +36,22 @@ def test_text_is_counted_when_no_tokens_given():
     a = analyze(path, PRICES, default_model="m", method="approx")
     os.remove(path)
     assert a["rows"][0]["input_tokens"] > 0
+
+def test_malformed_line_skipped_and_reported(capsys):
+    path = _log_raw([
+        json.dumps({"id": "a", "model": "m", "input_tokens": 1000, "output_tokens": 0}),
+        "{bad json",
+        json.dumps({"id": "b", "model": "m", "input_tokens": 1000, "output_tokens": 0}),
+    ])
+    a = analyze(path, PRICES, default_model="m")
+    os.remove(path)
+    assert a["n_requests"] == 2
+    assert a["skipped_lines"] == [2]
+    err = capsys.readouterr().err
+    assert "skipped 1 malformed line" in err and "lines: 2" in err
+
+def test_good_log_has_no_skipped_lines():
+    path = _log([{"id": "a", "model": "m", "input_tokens": 10, "output_tokens": 0}])
+    a = analyze(path, PRICES, default_model="m")
+    os.remove(path)
+    assert a["skipped_lines"] == []

@@ -17,6 +17,16 @@ def test_trim_is_idempotent():
     once = trim_prompt("in order to  test\ntest")
     assert trim_prompt(once) == once
 
+def test_trim_drops_non_consecutive_repeats():
+    out = trim_prompt("alpha\nbeta\nalpha\ngamma\nbeta")
+    assert out.count("alpha") == 1
+    assert out.count("beta") == 1
+    assert out == "alpha\nbeta\ngamma"
+
+def test_trim_keeps_first_occurrence_and_order():
+    out = trim_prompt("one\ntwo\none\nthree\ntwo")
+    assert out.splitlines() == ["one", "two", "three"]
+
 def test_route_easy_task_picks_cheapest():
     model, _ = route("classify", PRICES)
     assert model == "cheap"
