@@ -88,7 +88,7 @@ From source instead:
 
 ```bash
 pip install -e ".[dev,app]"        # or: make install
-make test                          # 11 passing tests
+make test                          # 56 passing tests
 
 tokenlens count --text "your prompt here" --output-tokens 200
 tokenlens analyze data/sample_log.jsonl
@@ -169,9 +169,9 @@ tokenlens/
 │   ├── pipeline.py             # live pipeline: guard -> optimize -> cache -> model
 │   ├── integrations.py         # TokenSaver / @save_tokens - drop into your own code
 │   ├── report.py               # terminal tables (ASCII)
-│   ├── cli.py                  # count / analyze / models
+│   ├── cli.py                  # 8 commands: count, optimize, lint, guard, analyze, complete, replay, models
 │   └── app.py                  # Streamlit dashboard
-├── tests/                      # pytest (tokenizer, pricing, analyzer)
+├── tests/                      # pytest, 10 files covering every module
 └── .github/workflows/ci.yml    # tests + CLI smoke test on every push
 ```
 
