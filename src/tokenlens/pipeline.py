@@ -83,20 +83,21 @@ class Pipeline:
         self.total_saved = 0.0
 
     def complete(self, prompt: str, task: str = "chat",
-                 output_tokens: int | None = None) -> dict:
+                 output_tokens: int | None = None,
+                 model: str | None = None) -> dict:
         self.calls += 1
 
         # 1. optimize
         if self.optimize:
             prompt_used = trim_prompt(prompt)
             in_tokens, _ = count_tokens(prompt_used, method=self.method)
-            model, _ = route(task, self.prices, input_tokens=in_tokens)
+            model = model or route(task, self.prices, input_tokens=in_tokens)[0]
             cap = recommend_output_cap(task)
             max_out = min(output_tokens, cap) if output_tokens else cap
         else:
             prompt_used = prompt
             in_tokens, _ = count_tokens(prompt_used, method=self.method)
-            model = self.default_model
+            model = model or self.default_model
             max_out = output_tokens or recommend_output_cap(task)
 
         est_cost = cost(in_tokens, max_out, model, self.prices) \

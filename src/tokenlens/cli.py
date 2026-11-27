@@ -127,11 +127,22 @@ def cmd_complete(args):
 
 def cmd_replay(args):
     import json
+    import sys
     prices = load_prices(args.prices)
     pipe = Pipeline(prices, default_model=args.default_model,
                     call_model=_make_caller(args.provider))
+    entries, skipped = [], []
     with open(args.log, encoding="utf-8") as fh:
-        entries = [json.loads(l) for l in fh if l.strip()]
+        for lineno, line in enumerate(fh, 1):
+            if not line.strip():
+                continue
+            try:
+                entries.append(json.loads(line))
+            except json.JSONDecodeError:
+                skipped.append(lineno)
+    if skipped:
+        print(f"warning: skipped {len(skipped)} malformed line(s) in {args.log} "
+              f"(lines: {', '.join(str(n) for n in skipped)})", file=sys.stderr)
     print(f"\n  replaying {len(entries)} requests x {args.passes} pass(es) "
           f"through guard -> optimize -> cache -> {args.provider}")
     print("  " + "-" * 52)

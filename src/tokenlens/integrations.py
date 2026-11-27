@@ -82,15 +82,21 @@ class TokenSaver:
             optimize=optimize, use_cache=use_cache, method=method)
 
     def complete(self, prompt: str, task: str | None = None,
-                 output_tokens: int | None = None) -> dict:
-        """Full result dict (status, response, cache_hit, cost, saved, ...)."""
+                 output_tokens: int | None = None,
+                 model: str | None = None) -> dict:
+        """Full result dict (status, response, cache_hit, cost, saved, ...).
+
+        Pass model=... to pin one model for this call instead of the routed
+        (or default) one - the same model reaches your wrapped function.
+        """
         return self._pipe.complete(prompt, task=task or self.default_task,
-                                   output_tokens=output_tokens)
+                                   output_tokens=output_tokens, model=model)
 
     def __call__(self, prompt: str, task: str | None = None,
-                 output_tokens: int | None = None) -> str:
+                 output_tokens: int | None = None,
+                 model: str | None = None) -> str:
         """Convenience: return just the answer string; raise if budget-blocked."""
-        r = self.complete(prompt, task=task, output_tokens=output_tokens)
+        r = self.complete(prompt, task=task, output_tokens=output_tokens, model=model)
         if r["status"] == "blocked":
             raise BudgetExceeded(r["reason"])
         return r["response"]
@@ -100,13 +106,18 @@ class TokenSaver:
 
 
 def save_tokens(**config):
-    """Decorator form of TokenSaver. Wraps your model-calling function."""
+    """Decorator form of TokenSaver. Wraps your model-calling function.
+
+    The wrapper mirrors your function's own call shape: the second positional
+    argument is the model (my_llm(prompt, model, max_tokens)), and task /
+    output_tokens stay keyword arguments, as before.
+    """
     def deco(fn):
         saver = TokenSaver(fn, **config)
 
         @wraps(fn)
-        def wrapper(prompt, task=None, output_tokens=None):
-            return saver(prompt, task=task, output_tokens=output_tokens)
+        def wrapper(prompt, model=None, task=None, output_tokens=None):
+            return saver(prompt, model=model, task=task, output_tokens=output_tokens)
 
         wrapper.saver = saver   # access .saver.stats()
         return wrapper

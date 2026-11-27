@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from datetime import date
 
 OK, WARN, BLOCK = "OK", "WARN", "BLOCK"
@@ -66,7 +67,17 @@ class SpendLedger:
         try:
             with open(self.path) as fh:
                 return json.load(fh)
-        except (FileNotFoundError, json.JSONDecodeError):
+        except FileNotFoundError:
+            return {}  # first run - nothing recorded yet
+        except json.JSONDecodeError:
+            # A corrupt ledger must not silently zero today's spend: warn,
+            # keep the file for inspection, and start fresh.
+            print(f"warning: corrupt spend ledger '{self.path}' - "
+                  "backing it up and starting fresh", file=sys.stderr)
+            try:
+                os.replace(self.path, self.path + ".corrupt")
+            except OSError:
+                pass
             return {}
 
     def spent_today(self) -> float:

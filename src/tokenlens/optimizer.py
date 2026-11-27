@@ -54,14 +54,15 @@ def trim_prompt(text: str) -> str:
         text = re.sub(pat, _FILLER_REPL.get(pat, ""), text, flags=re.IGNORECASE)
     # collapse runs of spaces/tabs
     text = re.sub(r"[ \t]+", " ", text)
-    # remove duplicate consecutive lines
-    lines, out, prev = text.splitlines(), [], None
+    # remove duplicate lines (any repeat after its first occurrence)
+    lines, out, seen = text.splitlines(), [], set()
     for ln in lines:
         s = ln.strip()
-        if s and s == prev:
+        if s and s in seen:
             continue
         out.append(ln.rstrip())
-        prev = s
+        if s:
+            seen.add(s)
     # collapse 3+ blank lines to one
     cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
     return cleaned
