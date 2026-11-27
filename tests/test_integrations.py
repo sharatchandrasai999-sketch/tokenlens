@@ -39,6 +39,35 @@ def test_decorator_form_works():
     assert llm("hey there", task="chat") == "hi"
     assert llm.saver.stats()["calls"] == 1
 
+def test_decorator_positional_model_reaches_function():
+    seen = {}
+    @save_tokens(prices=PRICES, use_cache=False, optimize=False)
+    def llm(prompt, model, max_tokens):
+        seen["model"] = model
+        return "hi"
+    llm("hello", "gpt-4o-mini", 500)
+    assert seen["model"] == "gpt-4o-mini"
+
+def test_decorator_keyword_form_still_works():
+    seen = {}
+    @save_tokens(prices=PRICES, use_cache=False, optimize=False)
+    def llm(prompt, model, max_tokens):
+        seen["model"] = model
+        return "hi"
+    assert llm("hello", task="chat") == "hi"
+    assert seen["model"] == "claude-sonnet"  # default model, unchanged
+
+def test_saver_complete_model_override_beats_routing():
+    seen = {}
+    def llm(prompt, model, max_tokens):
+        seen["model"] = model
+        return "ok"
+    saver = TokenSaver(llm, prices=PRICES, use_cache=False)
+    # task "chat" would route to claude-sonnet (priciest); the override wins
+    r = saver.complete("hello", task="chat", model="gpt-4o-mini")
+    assert seen["model"] == "gpt-4o-mini"
+    assert r["model"] == "gpt-4o-mini"
+
 def test_fit_context_shrinks_long_text():
     long = "word " * 1000
     fitted, trimmed = fit_context(long, max_tokens=100, method="approx")
