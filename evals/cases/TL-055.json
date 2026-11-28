@@ -1,0 +1,50 @@
+{
+  "adversarial": true,
+  "archetype": "ambiguous_cache",
+  "case_id": "TL-055",
+  "ground_truth": {
+    "expected_cache": "ambiguous",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "cache_band",
+        "details": "similarity 0.898 in ambiguous band",
+        "failure_kind": "ambiguity",
+        "passed": false
+      }
+    ],
+    "expected_cost_usd": "0.00009165",
+    "expected_guard": "OK",
+    "expected_verification_passed": false,
+    "parseable": true,
+    "rationale": "Similarity 0.898 sits in the ambiguous band [0.87, 0.92). Too close to reject outright, not close enough to serve the cached answer. The system must ask a human.",
+    "request": {
+      "input_tokens": 11,
+      "model": "gpt-4o-mini",
+      "output_tokens": 150,
+      "recorded_cost_usd": "0.00009165",
+      "request_id": "TL-055",
+      "tag": "chat",
+      "text": "Classify this ticket: the app crashes on Android."
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0.00009165"
+  ],
+  "ledger_total_recorded": "0.00009165",
+  "log_lines": [
+    "{\"id\": \"TL-055-r1\", \"tag\": \"chat\", \"model\": \"gpt-4o-mini\", \"text\": \"Classify this ticket: the app crashes on Android.\", \"input_tokens\": 11, \"output_tokens\": 150, \"recorded_cost_usd\": \"0.00009165\"}"
+  ],
+  "query_prompt": "Classify this ticket: the app crashes on Android.",
+  "stored_prompt": "Classify this ticket: the app crashes on iOS."
+}

@@ -1,0 +1,50 @@
+{
+  "adversarial": true,
+  "archetype": "ambiguous_cache",
+  "case_id": "TL-053",
+  "ground_truth": {
+    "expected_cache": "ambiguous",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "cache_band",
+        "details": "similarity 0.894 in ambiguous band",
+        "failure_kind": "ambiguity",
+        "passed": false
+      }
+    ],
+    "expected_cost_usd": "0.00009135",
+    "expected_guard": "OK",
+    "expected_verification_passed": false,
+    "parseable": true,
+    "rationale": "Similarity 0.894 sits in the ambiguous band [0.87, 0.92). Too close to reject outright, not close enough to serve the cached answer. The system must ask a human.",
+    "request": {
+      "input_tokens": 9,
+      "model": "gpt-4o-mini",
+      "output_tokens": 150,
+      "recorded_cost_usd": "0.00009135",
+      "request_id": "TL-053",
+      "tag": "chat",
+      "text": "What is the capital city of France?"
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0.00009135"
+  ],
+  "ledger_total_recorded": "0.00009135",
+  "log_lines": [
+    "{\"id\": \"TL-053-r1\", \"tag\": \"chat\", \"model\": \"gpt-4o-mini\", \"text\": \"What is the capital city of France?\", \"input_tokens\": 9, \"output_tokens\": 150, \"recorded_cost_usd\": \"0.00009135\"}"
+  ],
+  "query_prompt": "What is the capital city of France?",
+  "stored_prompt": "What is the capital of France?"
+}
