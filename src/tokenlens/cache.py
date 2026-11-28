@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import time
 
 
 # --------------------------------------------------------------------------
@@ -36,7 +37,7 @@ class HashingEmbedder:
     def embed(self, text: str) -> list[float]:
         text = " ".join(text.lower().split())
         vec = [0.0] * self.dim
-        grams = [text[i:i + 3] for i in range(max(len(text) - 2, 1))]
+        grams = [text[i : i + 3] for i in range(max(len(text) - 2, 1))]
         for g in grams:
             h = int(hashlib.md5(g.encode()).hexdigest(), 16)
             vec[h % self.dim] += 1.0
@@ -48,6 +49,7 @@ class SentenceTransformerEmbedder:
 
     def __init__(self, model_name: str = "all-MiniLM-L6-v2"):
         from sentence_transformers import SentenceTransformer
+
         self._model = SentenceTransformer(model_name)
 
     def embed(self, text: str) -> list[float]:
@@ -60,19 +62,25 @@ def _normalize(vec: list[float]) -> list[float]:
 
 
 def cosine(a: list[float], b: list[float]) -> float:
-    return sum(x * y for x, y in zip(a, b))
+    return sum(x * y for x, y in zip(a, b, strict=True))
 
 
 # --------------------------------------------------------------------------
 # Cache
 # --------------------------------------------------------------------------
 class SemanticCache:
-    def __init__(self, embedder=None, threshold: float = 0.92,
-                 store_path: str | None = None):
+    def __init__(
+        self,
+        embedder=None,
+        threshold: float = 0.92,
+        store_path: str | None = None,
+        ttl_seconds: float | None = None,
+    ):
         self.embedder = embedder or HashingEmbedder()
         self.threshold = threshold
         self.store_path = store_path
-        self._entries: list[dict] = []  # {embedding, prompt, response}
+        self.ttl_seconds = ttl_seconds
+        self._entries: list[dict] = []  # {embedding, prompt, response, put_at}
         self.hits = 0
         self.misses = 0
         if store_path:
@@ -80,6 +88,7 @@ class SemanticCache:
 
     def _load(self):
         import json
+
         try:
             with open(self.store_path) as fh:
                 self._entries = json.load(fh)
@@ -90,6 +99,7 @@ class SemanticCache:
         if not self.store_path:
             return
         import json
+
         with open(self.store_path, "w") as fh:
             json.dump(self._entries, fh)
 
@@ -101,8 +111,15 @@ class SemanticCache:
                 best, best_sim = e, sim
         return best, best_sim
 
+    def _prune_expired(self) -> None:
+        if self.ttl_seconds is None:
+            return
+        now = time.monotonic()
+        self._entries = [e for e in self._entries if now - e.get("put_at", now) < self.ttl_seconds]
+
     def get(self, prompt: str):
         """Return (hit, response_or_None, similarity)."""
+        self._prune_expired()
         if not self._entries:
             self.misses += 1
             return False, None, 0.0
@@ -114,20 +131,44 @@ class SemanticCache:
         self.misses += 1
         return False, None, sim
 
+    def nearest(self, prompt: str):
+        """Return (response_or_None, similarity) of the closest stored prompt.
+
+        Unlike get(), this does not apply the threshold: it tells the
+        caller what the nearest answer is, so a human reviewer can
+        judge whether it applies.
+        """
+        self._prune_expired()
+        if not self._entries:
+            return None, 0.0
+        emb = self.embedder.embed(prompt)
+        entry, sim = self._nearest(emb)
+        return entry["response"], sim
+
     def put(self, prompt: str, response: str):
-        self._entries.append({"embedding": self.embedder.embed(prompt),
-                              "prompt": prompt, "response": response})
+        self._entries.append(
+            {
+                "embedding": self.embedder.embed(prompt),
+                "prompt": prompt,
+                "response": response,
+                "put_at": time.monotonic(),
+            }
+        )
         self._save()
 
     def stats(self) -> dict:
         total = self.hits + self.misses
-        return {"entries": len(self._entries), "hits": self.hits,
-                "misses": self.misses,
-                "hit_rate": round(self.hits / total, 3) if total else 0.0}
+        return {
+            "entries": len(self._entries),
+            "hits": self.hits,
+            "misses": self.misses,
+            "hit_rate": round(self.hits / total, 3) if total else 0.0,
+        }
 
 
-def evaluate_threshold(pairs: list[tuple[str, str, bool]], embedder=None,
-                       threshold: float = 0.92) -> dict:
+def evaluate_threshold(
+    pairs: list[tuple[str, str, bool]], embedder=None, threshold: float = 0.92
+) -> dict:
     """Measure a threshold on labeled data.
 
     pairs: (stored_prompt, query_prompt, should_match). Returns hit_rate and the
@@ -150,7 +191,10 @@ def evaluate_threshold(pairs: list[tuple[str, str, bool]], embedder=None,
     neg = fp + tn
     return {
         "threshold": threshold,
-        "hit_rate": round(tp / pos, 3) if pos else 0.0,        # caught real matches
+        "hit_rate": round(tp / pos, 3) if pos else 0.0,  # caught real matches
         "false_hit_rate": round(fp / neg, 3) if neg else 0.0,  # served wrong answer
-        "true_pos": tp, "false_pos": fp, "true_neg": tn, "false_neg": fn,
+        "true_pos": tp,
+        "false_pos": fp,
+        "true_neg": tn,
+        "false_neg": fn,
     }

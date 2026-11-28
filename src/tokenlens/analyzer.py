@@ -8,57 +8,50 @@ Input: a JSONL file where each line is one request, with any of:
   - "tag"           : a label like "summarize" / "classify" / "chat"
   - "id"            : optional identifier
 
-Output: totals plus breakdowns by model and by tag, and the most expensive
-requests - the view that answers "what is actually driving my bill?"
+Output: totals plus breakdowns by model and by tag, and the most
+expensive requests - the view that answers "what is actually driving my bill?"
+
+Phase 3: parsing moved to ``ingestion``. Lines that cannot be parsed
+(bad JSON, a JSON array, non-numeric or negative tokens) are skipped
+with a recorded reason instead of crashing the run. An unknown model
+still prices at $0.00 here for backwards compatibility; run
+``tokenlens verify`` to catch it — that is the verification layer's job.
 """
 
 from __future__ import annotations
 
-import json
 import sys
 from collections import defaultdict
 
+from .ingestion import ingest_log
 from .pricing import cost
-from .tokenizer import count_tokens
 
 
-def _entry_tokens(entry: dict, method: str) -> tuple[int, int]:
-    if "input_tokens" in entry:
-        inp = int(entry["input_tokens"])
-    else:
-        inp, _ = count_tokens(entry.get("text", ""), method=method)
-    out = int(entry.get("output_tokens", 0))
-    return inp, out
-
-
-def analyze(path: str, prices: dict, default_model: str,
-            method: str = "auto") -> dict:
+def analyze(path: str, prices: dict, default_model: str, method: str = "auto") -> dict:
+    ingested = ingest_log(path, default_model=default_model)
     rows = []
-    skipped = []
-    with open(path) as fh:
-        for lineno, line in enumerate(fh, 1):
-            if not line.strip():
-                continue
-            try:
-                e = json.loads(line)
-            except json.JSONDecodeError:
-                skipped.append(lineno)
-                continue
-            model = e.get("model", default_model)
-            inp, out = _entry_tokens(e, method)
-            c = cost(inp, out, model, prices) if model in prices else 0.0
-            rows.append({
-                "id": e.get("id", f"req_{len(rows)+1}"),
-                "tag": e.get("tag", "untagged"),
-                "model": model,
+    for record in ingested.records:
+        inp = record.input_tokens or 0
+        out = record.output_tokens
+        c = cost(inp, out, record.model, prices) if record.model in prices else 0.0
+        rows.append(
+            {
+                "id": record.request_id,
+                "tag": record.tag,
+                "model": record.model,
                 "input_tokens": inp,
                 "output_tokens": out,
                 "total_tokens": inp + out,
                 "cost": c,
-            })
+            }
+        )
+    skipped = [s.line_no for s in ingested.skipped]
     if skipped:
-        print(f"warning: skipped {len(skipped)} malformed line(s) in {path} "
-              f"(lines: {', '.join(str(n) for n in skipped)})", file=sys.stderr)
+        print(
+            f"warning: skipped {len(skipped)} malformed line(s) in {path} "
+            f"(lines: {', '.join(str(n) for n in skipped)})",
+            file=sys.stderr,
+        )
 
     total_cost = sum(r["cost"] for r in rows)
     total_tokens = sum(r["total_tokens"] for r in rows)
@@ -79,6 +72,7 @@ def analyze(path: str, prices: dict, default_model: str,
         "total_cost": total_cost,
         "avg_cost": total_cost / len(rows) if rows else 0.0,
         "skipped_lines": skipped,
+        "skipped_reasons": {str(s.line_no): s.reason for s in ingested.skipped},
         "by_model": dict(by_model),
         "by_tag": dict(by_tag),
         "top_requests": top,

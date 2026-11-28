@@ -19,46 +19,67 @@ HIGH, MED, LOW = "high", "med", "low"
 _EASY = {"classify", "extract", "tag"}
 
 
-def lint(text: str, task: str, output_tokens: int, model: str,
-         prices: dict, method: str = "auto") -> list[dict]:
+def lint(
+    text: str, task: str, output_tokens: int, model: str, prices: dict, method: str = "auto"
+) -> list[dict]:
     """Return a list of findings: {severity, code, message, suggestion}."""
     findings = []
     tokens, _ = count_tokens(text, method=method)
 
     # 1. Bloated input
     if tokens > 2000:
-        findings.append({
-            "severity": MED, "code": "large_input",
-            "message": f"input is {tokens} tokens",
-            "suggestion": "trim background/examples or retrieve only what's needed"})
+        findings.append(
+            {
+                "severity": MED,
+                "code": "large_input",
+                "message": f"input is {tokens} tokens",
+                "suggestion": "trim background/examples or retrieve only what's needed",
+            }
+        )
 
     # 2. Filler phrases present
     if any(re.search(p, text, re.IGNORECASE) for p in _FILLER):
-        findings.append({
-            "severity": LOW, "code": "filler",
-            "message": "contains filler phrases (e.g. 'please note that')",
-            "suggestion": "remove filler - run `tokenlens optimize`"})
+        findings.append(
+            {
+                "severity": LOW,
+                "code": "filler",
+                "message": "contains filler phrases (e.g. 'please note that')",
+                "suggestion": "remove filler - run `tokenlens optimize`",
+            }
+        )
 
     # 3. Duplicate lines
-    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
     if len(lines) != len(set(lines)):
-        findings.append({
-            "severity": LOW, "code": "duplicate_lines",
-            "message": "repeated lines detected",
-            "suggestion": "deduplicate repeated instructions"})
+        findings.append(
+            {
+                "severity": LOW,
+                "code": "duplicate_lines",
+                "message": "repeated lines detected",
+                "suggestion": "deduplicate repeated instructions",
+            }
+        )
 
     # 4. Uncapped / oversized output
     cap = recommend_output_cap(task)
     if output_tokens == 0:
-        findings.append({
-            "severity": MED, "code": "uncapped_output",
-            "message": "no output limit set (output costs ~4-5x input)",
-            "suggestion": f"set max output around {cap} tokens for a '{task}' task"})
+        findings.append(
+            {
+                "severity": MED,
+                "code": "uncapped_output",
+                "message": "no output limit set (output costs ~4-5x input)",
+                "suggestion": f"set max output around {cap} tokens for a '{task}' task",
+            }
+        )
     elif output_tokens > cap * 2:
-        findings.append({
-            "severity": MED, "code": "large_output",
-            "message": f"output budget {output_tokens} is high for a '{task}' task",
-            "suggestion": f"consider ~{cap} tokens unless you need long output"})
+        findings.append(
+            {
+                "severity": MED,
+                "code": "large_output",
+                "message": f"output budget {output_tokens} is high for a '{task}' task",
+                "suggestion": f"consider ~{cap} tokens unless you need long output",
+            }
+        )
 
     # 5. Expensive model on an easy task
     if task in _EASY and model in prices:
@@ -67,10 +88,14 @@ def lint(text: str, task: str, output_tokens: int, model: str,
             dear = prices[model]["input"] + prices[model]["output"]
             low = prices[cheap]["input"] + prices[cheap]["output"]
             if low < dear:
-                findings.append({
-                    "severity": HIGH, "code": "overpowered_model",
-                    "message": f"using '{model}' for a simple '{task}' task",
-                    "suggestion": f"route to '{cheap}' - same job, much cheaper"})
+                findings.append(
+                    {
+                        "severity": HIGH,
+                        "code": "overpowered_model",
+                        "message": f"using '{model}' for a simple '{task}' task",
+                        "suggestion": f"route to '{cheap}' - same job, much cheaper",
+                    }
+                )
 
     return findings
 

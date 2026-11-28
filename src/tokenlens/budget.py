@@ -14,6 +14,7 @@ says BLOCK - the caller decides whether to honor it.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import sys
@@ -25,34 +26,45 @@ OK, WARN, BLOCK = "OK", "WARN", "BLOCK"
 WARN_FRACTION = 0.8
 
 DEFAULT_LEDGER = os.environ.get(
-    "TOKENLENS_LEDGER", os.path.join(os.path.expanduser("~"), ".tokenlens_ledger.json"))
+    "TOKENLENS_LEDGER", os.path.join(os.path.expanduser("~"), ".tokenlens_ledger.json")
+)
 
 
-def check_budget(cost: float, *, per_request_limit: float | None = None,
-                 spent_today: float = 0.0,
-                 daily_limit: float | None = None) -> dict:
+def check_budget(
+    cost: float,
+    *,
+    per_request_limit: float | None = None,
+    spent_today: float = 0.0,
+    daily_limit: float | None = None,
+) -> dict:
     """Return {decision, reason} for a request of the given cost."""
     # Hard per-request ceiling.
     if per_request_limit is not None and cost > per_request_limit:
-        return {"decision": BLOCK,
-                "reason": f"request ${cost:.5f} exceeds per-request limit "
-                          f"${per_request_limit:.5f}"}
+        return {
+            "decision": BLOCK,
+            "reason": f"request ${cost:.5f} exceeds per-request limit ${per_request_limit:.5f}",
+        }
     # Daily ceiling (projected).
     if daily_limit is not None:
         projected = spent_today + cost
         if projected > daily_limit:
-            return {"decision": BLOCK,
-                    "reason": f"would reach ${projected:.5f} today, over daily "
-                              f"limit ${daily_limit:.5f}"}
+            return {
+                "decision": BLOCK,
+                "reason": f"would reach ${projected:.5f} today, over daily "
+                f"limit ${daily_limit:.5f}",
+            }
         if projected > daily_limit * WARN_FRACTION:
-            return {"decision": WARN,
-                    "reason": f"${projected:.5f} of ${daily_limit:.5f} daily "
-                              f"budget used ({projected/daily_limit*100:.0f}%)"}
+            return {
+                "decision": WARN,
+                "reason": f"${projected:.5f} of ${daily_limit:.5f} daily "
+                f"budget used ({projected / daily_limit * 100:.0f}%)",
+            }
     # Per-request warning band.
     if per_request_limit is not None and cost > per_request_limit * WARN_FRACTION:
-        return {"decision": WARN,
-                "reason": f"request ${cost:.5f} is near the per-request limit "
-                          f"${per_request_limit:.5f}"}
+        return {
+            "decision": WARN,
+            "reason": f"request ${cost:.5f} is near the per-request limit ${per_request_limit:.5f}",
+        }
     return {"decision": OK, "reason": "within budget"}
 
 
@@ -72,12 +84,12 @@ class SpendLedger:
         except json.JSONDecodeError:
             # A corrupt ledger must not silently zero today's spend: warn,
             # keep the file for inspection, and start fresh.
-            print(f"warning: corrupt spend ledger '{self.path}' - "
-                  "backing it up and starting fresh", file=sys.stderr)
-            try:
+            print(
+                f"warning: corrupt spend ledger '{self.path}' - backing it up and starting fresh",
+                file=sys.stderr,
+            )
+            with contextlib.suppress(OSError):
                 os.replace(self.path, self.path + ".corrupt")
-            except OSError:
-                pass
             return {}
 
     def spent_today(self) -> float:
