@@ -42,6 +42,7 @@ def count_tokens(text: str, method: str = "auto") -> tuple[int, str]:
     if method in ("auto", "tiktoken"):
         try:
             import tiktoken
+
             enc = tiktoken.get_encoding("cl100k_base")
             return len(enc.encode(text)), "tiktoken"
         except Exception:

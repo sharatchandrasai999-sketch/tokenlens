@@ -24,26 +24,39 @@ from .tokenizer import count_tokens
 
 # Safe, meaning-preserving filler phrases to drop.
 _FILLER = [
-    r"\bplease note that\b", r"\bit is important to note that\b",
-    r"\bas (?:previously |already )?mentioned\b", r"\bkindly\b",
-    r"\bplease be aware that\b", r"\bi would like you to\b",
-    r"\bi want you to\b", r"\bin order to\b",
+    r"\bplease note that\b",
+    r"\bit is important to note that\b",
+    r"\bas (?:previously |already )?mentioned\b",
+    r"\bkindly\b",
+    r"\bplease be aware that\b",
+    r"\bi would like you to\b",
+    r"\bi want you to\b",
+    r"\bin order to\b",
 ]
-_FILLER_REPL = {r"\bin order to\b": "to", r"\bi would like you to\b": "",
-                r"\bi want you to\b": ""}
+_FILLER_REPL = {r"\bin order to\b": "to", r"\bi would like you to\b": "", r"\bi want you to\b": ""}
 
 # Task -> price tier (low = cheapest model, high = priciest).
 _TASK_TIER = {
-    "classify": "low", "extract": "low", "tag": "low",
-    "summarize": "mid", "translate": "mid",
-    "chat": "high", "reason": "high", "code": "high",
+    "classify": "low",
+    "extract": "low",
+    "tag": "low",
+    "summarize": "mid",
+    "translate": "mid",
+    "chat": "high",
+    "reason": "high",
+    "code": "high",
 }
 
 # Suggested output cap (tokens) by task. Conservative starting points.
 _OUTPUT_CAP = {
-    "classify": 10, "extract": 120, "tag": 10,
-    "summarize": 250, "translate": 400,
-    "chat": 800, "reason": 900, "code": 1200,
+    "classify": 10,
+    "extract": 120,
+    "tag": 10,
+    "summarize": 250,
+    "translate": 400,
+    "chat": 800,
+    "reason": 900,
+    "code": 1200,
 }
 
 
@@ -90,8 +103,9 @@ def recommend_output_cap(task: str) -> int:
     return _OUTPUT_CAP.get(task, 300)
 
 
-def optimize(text: str, task: str, output_tokens: int, prices: dict,
-             default_model: str, method: str = "auto") -> dict:
+def optimize(
+    text: str, task: str, output_tokens: int, prices: dict, default_model: str, method: str = "auto"
+) -> dict:
     """Run all three levers and report each one's separate contribution."""
     tok_before, _ = count_tokens(text, method=method)
     trimmed = trim_prompt(text)
@@ -102,33 +116,57 @@ def optimize(text: str, task: str, output_tokens: int, prices: dict,
     capped_output = min(output_tokens, cap) if output_tokens else cap
 
     # baseline: original prompt, original output, default model
-    cost_before = cost(tok_before, output_tokens or cap, default_model, prices) \
-        if default_model in prices else 0.0
+    cost_before = (
+        cost(tok_before, output_tokens or cap, default_model, prices)
+        if default_model in prices
+        else 0.0
+    )
     # after all levers: trimmed prompt, capped output, routed model
     cost_after = cost(tok_after, capped_output, rec_model, prices)
 
     # isolate each lever's individual saving (hold the others at baseline)
-    save_trim = (cost(tok_before, output_tokens or cap, default_model, prices)
-                 - cost(tok_after, output_tokens or cap, default_model, prices)) \
-        if default_model in prices else 0.0
-    save_route = (cost(tok_after, output_tokens or cap, default_model, prices)
-                  - cost(tok_after, output_tokens or cap, rec_model, prices)) \
-        if default_model in prices else 0.0
-    save_cap = cost(tok_after, (output_tokens or cap), rec_model, prices) \
-        - cost(tok_after, capped_output, rec_model, prices)
+    save_trim = (
+        (
+            cost(tok_before, output_tokens or cap, default_model, prices)
+            - cost(tok_after, output_tokens or cap, default_model, prices)
+        )
+        if default_model in prices
+        else 0.0
+    )
+    save_route = (
+        (
+            cost(tok_after, output_tokens or cap, default_model, prices)
+            - cost(tok_after, output_tokens or cap, rec_model, prices)
+        )
+        if default_model in prices
+        else 0.0
+    )
+    save_cap = cost(tok_after, (output_tokens or cap), rec_model, prices) - cost(
+        tok_after, capped_output, rec_model, prices
+    )
 
     return {
         "task": task,
-        "trim": {"tokens_before": tok_before, "tokens_after": tok_after,
-                 "saved_tokens": tok_before - tok_after, "saved_cost": save_trim,
-                 "text": trimmed},
-        "routing": {"default_model": default_model, "recommended_model": rec_model,
-                    "reason": reason, "saved_cost": save_route},
+        "trim": {
+            "tokens_before": tok_before,
+            "tokens_after": tok_after,
+            "saved_tokens": tok_before - tok_after,
+            "saved_cost": save_trim,
+            "text": trimmed,
+        },
+        "routing": {
+            "default_model": default_model,
+            "recommended_model": rec_model,
+            "reason": reason,
+            "saved_cost": save_route,
+        },
         "output_cap": {"suggested_max_tokens": cap, "saved_cost": save_cap},
-        "totals": {"cost_before": cost_before, "cost_after": cost_after,
-                   "saved_cost": cost_before - cost_after,
-                   "saved_pct": ((cost_before - cost_after) / cost_before * 100)
-                   if cost_before else 0.0},
+        "totals": {
+            "cost_before": cost_before,
+            "cost_after": cost_after,
+            "saved_cost": cost_before - cost_after,
+            "saved_pct": ((cost_before - cost_after) / cost_before * 100) if cost_before else 0.0,
+        },
     }
 
 
