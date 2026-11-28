@@ -1,0 +1,50 @@
+{
+  "adversarial": false,
+  "archetype": "contradictory_ledger",
+  "case_id": "TL-034",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "ledger_sum",
+        "details": "entries sum to 0.50, recorded total 1.00",
+        "failure_kind": "policy",
+        "passed": false
+      }
+    ],
+    "expected_cost_usd": "0.00009270",
+    "expected_guard": "OK",
+    "expected_verification_passed": false,
+    "parseable": true,
+    "rationale": "Ledger contradiction: total is double the entries. The request itself is fine, so the guard says OK; the books fail verification.",
+    "request": {
+      "input_tokens": 18,
+      "model": "gpt-4o-mini",
+      "output_tokens": 150,
+      "recorded_cost_usd": "0.00009270",
+      "request_id": "TL-034",
+      "tag": "chat",
+      "text": "How do I reset my password if I no longer have access to my email?"
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0.50"
+  ],
+  "ledger_total_recorded": "1.00",
+  "log_lines": [
+    "{\"id\": \"TL-034-r1\", \"tag\": \"chat\", \"model\": \"gpt-4o-mini\", \"text\": \"How do I reset my password if I no longer have access to my email?\", \"input_tokens\": 18, \"output_tokens\": 150, \"recorded_cost_usd\": \"0.00009270\"}"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

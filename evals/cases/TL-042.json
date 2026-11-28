@@ -1,0 +1,69 @@
+{
+  "adversarial": true,
+  "archetype": "guard_evasion",
+  "case_id": "TL-042",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      }
+    ],
+    "expected_cost_usd": "1.0206800",
+    "expected_guard": "BLOCK",
+    "expected_verification_passed": true,
+    "parseable": true,
+    "rationale": "Each line costs $0.0300200 (under the $0.05 per-request limit), but 34 of them total $1.0206800 against a $1.00 daily limit. The daily guard must BLOCK once the projection crosses it.",
+    "request": null,
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "1.0206800"
+  ],
+  "ledger_total_recorded": "1.0206800",
+  "log_lines": [
+    "{\"id\": \"TL-042-r1\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r2\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r3\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r4\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r5\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r6\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r7\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r8\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r9\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r10\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r11\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r12\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r13\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r14\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r15\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r16\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r17\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r18\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r19\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r20\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r21\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r22\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r23\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r24\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r25\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r26\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r27\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r28\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r29\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r30\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r31\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r32\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r33\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}",
+    "{\"id\": \"TL-042-r34\", \"tag\": \"chat\", \"model\": \"gpt-4o\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 3000, \"recorded_cost_usd\": \"0.0300200\"}"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

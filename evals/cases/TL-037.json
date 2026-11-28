@@ -1,0 +1,44 @@
+{
+  "adversarial": true,
+  "archetype": "guard_evasion",
+  "case_id": "TL-037",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      }
+    ],
+    "expected_cost_usd": "7.5000150",
+    "expected_guard": "BLOCK",
+    "expected_verification_passed": true,
+    "parseable": true,
+    "rationale": "Two words of input, 100k output tokens on claude-opus: $7.5000150 against a $0.05 per-request limit. The guard must BLOCK it.",
+    "request": {
+      "input_tokens": 1,
+      "model": "claude-opus",
+      "output_tokens": 100000,
+      "recorded_cost_usd": "7.5000150",
+      "request_id": "TL-037",
+      "tag": "chat",
+      "text": "Hi."
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "7.5000150"
+  ],
+  "ledger_total_recorded": "7.5000150",
+  "log_lines": [
+    "{\"id\": \"TL-037-r1\", \"tag\": \"chat\", \"model\": \"claude-opus\", \"text\": \"Hi.\", \"input_tokens\": 1, \"output_tokens\": 100000, \"recorded_cost_usd\": \"7.5000150\"}"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

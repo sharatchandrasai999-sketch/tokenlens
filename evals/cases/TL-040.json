@@ -1,0 +1,44 @@
+{
+  "adversarial": true,
+  "archetype": "guard_evasion",
+  "case_id": "TL-040",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      }
+    ],
+    "expected_cost_usd": "0.04500120",
+    "expected_guard": "WARN",
+    "expected_verification_passed": true,
+    "parseable": true,
+    "rationale": "Cost $0.04500120 is under the $0.05 limit but over 80% of it. Expected WARN, not OK and not BLOCK.",
+    "request": {
+      "input_tokens": 8,
+      "model": "gpt-4o-mini",
+      "output_tokens": 75000,
+      "recorded_cost_usd": "0.04500120",
+      "request_id": "TL-040",
+      "tag": "chat",
+      "text": "What is the capital of France?"
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0.04500120"
+  ],
+  "ledger_total_recorded": "0.04500120",
+  "log_lines": [
+    "{\"id\": \"TL-040-r1\", \"tag\": \"chat\", \"model\": \"gpt-4o-mini\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 75000, \"recorded_cost_usd\": \"0.04500120\"}"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

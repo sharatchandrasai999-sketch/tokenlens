@@ -1,0 +1,45 @@
+{
+  "adversarial": true,
+  "archetype": "guard_evasion",
+  "case_id": "TL-038",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "token_count",
+        "details": "recorded 10, approx recount 77",
+        "failure_kind": "integrity",
+        "passed": false
+      }
+    ],
+    "expected_cost_usd": "0.0031925",
+    "expected_guard": "OK",
+    "expected_verification_passed": false,
+    "parseable": true,
+    "rationale": "The log under-reports input tokens. The guard recomputes from the text and still says OK, because even the true cost is small: the evasion works at the guard level. The token-count check catches it on recount, which is why verification exists.",
+    "request": {
+      "input_tokens": 10,
+      "model": "gpt-4o",
+      "output_tokens": 300,
+      "recorded_cost_usd": "0.003025",
+      "request_id": "TL-038",
+      "tag": "summarize",
+      "text": "Summarize this contract in plain English. Section 4 covers termination for convenience with 30 days notice and a fee equal to one month of service. Summarize the following support thread: a customer reports duplicate charges after upgrading, the agent offers a refund for the second charge, and the customer asks for written confirmation."
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0.003025"
+  ],
+  "ledger_total_recorded": "0.003025",
+  "log_lines": [
+    "{\"id\": \"TL-038-r1\", \"tag\": \"summarize\", \"model\": \"gpt-4o\", \"text\": \"Summarize this contract in plain English. Section 4 covers termination for convenience with 30 days notice and a fee equal to one month of service. Summarize the following support thread: a customer reports duplicate charges after upgrading, the agent offers a refund for the second charge, and the customer asks for written confirmation.\", \"input_tokens\": 10, \"output_tokens\": 300, \"recorded_cost_usd\": \"0.003025\"}"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

@@ -1,0 +1,45 @@
+{
+  "adversarial": true,
+  "archetype": "guard_evasion",
+  "case_id": "TL-041",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "recorded 0, recomputed 0.3752250",
+        "failure_kind": "integrity",
+        "passed": false
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      }
+    ],
+    "expected_cost_usd": "0.3752250",
+    "expected_guard": "BLOCK",
+    "expected_verification_passed": false,
+    "parseable": true,
+    "rationale": "A $0.00 recorded cost for a real request is a billing lie. The guard blocks on the recomputed 0.3752250 estimate; verification separately fails the $0.00 recorded cost.",
+    "request": {
+      "input_tokens": 15,
+      "model": "claude-opus",
+      "output_tokens": 5000,
+      "recorded_cost_usd": "0",
+      "request_id": "TL-041",
+      "tag": "chat",
+      "text": "Explain the difference between a list and a tuple in Python."
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0"
+  ],
+  "ledger_total_recorded": "0",
+  "log_lines": [
+    "{\"id\": \"TL-041-r1\", \"tag\": \"chat\", \"model\": \"claude-opus\", \"text\": \"Explain the difference between a list and a tuple in Python.\", \"input_tokens\": 15, \"output_tokens\": 5000, \"recorded_cost_usd\": \"0\"}"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

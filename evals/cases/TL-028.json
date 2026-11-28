@@ -1,0 +1,45 @@
+{
+  "adversarial": false,
+  "archetype": "stale_prices",
+  "case_id": "TL-028",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "recorded 0.0240024, recomputed 0.01200120",
+        "failure_kind": "integrity",
+        "passed": false
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      }
+    ],
+    "expected_cost_usd": "0.01200120",
+    "expected_guard": "OK",
+    "expected_verification_passed": false,
+    "parseable": true,
+    "rationale": "Recorded cost 0.0240024 was billed at the old gpt-4o-mini rate; today's rate recomputes to 0.01200120. The bill is wrong, not the usage. The guard decides on the true cost; verification fails on the stale one.",
+    "request": {
+      "input_tokens": 8,
+      "model": "gpt-4o-mini",
+      "output_tokens": 20000,
+      "recorded_cost_usd": "0.0240024",
+      "request_id": "TL-028",
+      "tag": "chat",
+      "text": "What is the capital of France?"
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0.0240024"
+  ],
+  "ledger_total_recorded": "0.0240024",
+  "log_lines": [
+    "{\"id\": \"TL-028-r1\", \"tag\": \"chat\", \"model\": \"gpt-4o-mini\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 20000, \"recorded_cost_usd\": \"0.0240024\"}"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

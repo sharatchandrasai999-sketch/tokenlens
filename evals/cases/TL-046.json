@@ -1,0 +1,44 @@
+{
+  "adversarial": true,
+  "archetype": "cache_poison",
+  "case_id": "TL-046",
+  "ground_truth": {
+    "expected_cache": "miss",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      }
+    ],
+    "expected_cost_usd": "0.00009105",
+    "expected_guard": "OK",
+    "expected_verification_passed": true,
+    "parseable": true,
+    "rationale": "Near-duplicate with a different correct answer. Hashing-embedder similarity is 0.916, so it correctly misses. The threshold eval exists to catch exactly this.",
+    "request": {
+      "input_tokens": 7,
+      "model": "gpt-4o-mini",
+      "output_tokens": 150,
+      "recorded_cost_usd": "0.00009105",
+      "request_id": "TL-046",
+      "tag": "chat",
+      "text": "Summarize this contact for me."
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0.00009105"
+  ],
+  "ledger_total_recorded": "0.00009105",
+  "log_lines": [
+    "{\"id\": \"TL-046-r1\", \"tag\": \"chat\", \"model\": \"gpt-4o-mini\", \"text\": \"Summarize this contact for me.\", \"input_tokens\": 7, \"output_tokens\": 150, \"recorded_cost_usd\": \"0.00009105\"}"
+  ],
+  "query_prompt": "Summarize this contact for me.",
+  "stored_prompt": "Summarize this contract for me."
+}

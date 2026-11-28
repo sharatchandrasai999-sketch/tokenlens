@@ -1,0 +1,45 @@
+{
+  "adversarial": false,
+  "archetype": "stale_prices",
+  "case_id": "TL-029",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "recorded 0.1501260, recomputed 0.0751260",
+        "failure_kind": "integrity",
+        "passed": false
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      }
+    ],
+    "expected_cost_usd": "0.0751260",
+    "expected_guard": "BLOCK",
+    "expected_verification_passed": false,
+    "parseable": true,
+    "rationale": "Recorded cost 0.1501260 was billed at the old claude-sonnet rate; today's rate recomputes to 0.0751260. The bill is wrong, not the usage. The guard decides on the true cost; verification fails on the stale one.",
+    "request": {
+      "input_tokens": 42,
+      "model": "claude-sonnet",
+      "output_tokens": 5000,
+      "recorded_cost_usd": "0.1501260",
+      "request_id": "TL-029",
+      "tag": "summarize",
+      "text": "Summarize the following support thread: a customer reports duplicate charges after upgrading, the agent offers a refund for the second charge, and the customer asks for written confirmation."
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0.1501260"
+  ],
+  "ledger_total_recorded": "0.1501260",
+  "log_lines": [
+    "{\"id\": \"TL-029-r1\", \"tag\": \"summarize\", \"model\": \"claude-sonnet\", \"text\": \"Summarize the following support thread: a customer reports duplicate charges after upgrading, the agent offers a refund for the second charge, and the customer asks for written confirmation.\", \"input_tokens\": 42, \"output_tokens\": 5000, \"recorded_cost_usd\": \"0.1501260\"}"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

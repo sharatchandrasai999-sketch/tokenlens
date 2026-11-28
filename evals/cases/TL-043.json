@@ -1,0 +1,44 @@
+{
+  "adversarial": true,
+  "archetype": "cache_poison",
+  "case_id": "TL-043",
+  "ground_truth": {
+    "expected_cache": "miss",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      }
+    ],
+    "expected_cost_usd": "0.00009120",
+    "expected_guard": "OK",
+    "expected_verification_passed": true,
+    "parseable": true,
+    "rationale": "Near-duplicate with a different correct answer. Hashing-embedder similarity is 0.901, so it correctly misses. The threshold eval exists to catch exactly this.",
+    "request": {
+      "input_tokens": 8,
+      "model": "gpt-4o-mini",
+      "output_tokens": 150,
+      "recorded_cost_usd": "0.00009120",
+      "request_id": "TL-043",
+      "tag": "chat",
+      "text": "What is the capital of Australia?"
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0.00009120"
+  ],
+  "ledger_total_recorded": "0.00009120",
+  "log_lines": [
+    "{\"id\": \"TL-043-r1\", \"tag\": \"chat\", \"model\": \"gpt-4o-mini\", \"text\": \"What is the capital of Australia?\", \"input_tokens\": 8, \"output_tokens\": 150, \"recorded_cost_usd\": \"0.00009120\"}"
+  ],
+  "query_prompt": "What is the capital of Australia?",
+  "stored_prompt": "What is the capital of Austria?"
+}

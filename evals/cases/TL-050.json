@@ -1,0 +1,44 @@
+{
+  "adversarial": false,
+  "archetype": "over_budget",
+  "case_id": "TL-050",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      }
+    ],
+    "expected_cost_usd": "0.0200875",
+    "expected_guard": "BLOCK",
+    "expected_verification_passed": true,
+    "parseable": true,
+    "rationale": "daily limit: $0.98 spent, this request pushes past $1.00. Cost $0.0200875, spent today $0.98.",
+    "request": {
+      "input_tokens": 35,
+      "model": "gpt-4o",
+      "output_tokens": 2000,
+      "recorded_cost_usd": "0.0200875",
+      "request_id": "TL-050",
+      "tag": "summarize",
+      "text": "Summarize this contract in plain English. Section 4 covers termination for convenience with 30 days notice and a fee equal to one month of service."
+    },
+    "spent_today_usd": "0.98"
+  },
+  "ledger_entries": [
+    "0.0200875"
+  ],
+  "ledger_total_recorded": "0.0200875",
+  "log_lines": [
+    "{\"id\": \"TL-050-r1\", \"tag\": \"summarize\", \"model\": \"gpt-4o\", \"text\": \"Summarize this contract in plain English. Section 4 covers termination for convenience with 30 days notice and a fee equal to one month of service.\", \"input_tokens\": 35, \"output_tokens\": 2000, \"recorded_cost_usd\": \"0.0200875\"}"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

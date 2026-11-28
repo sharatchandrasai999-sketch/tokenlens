@@ -1,0 +1,44 @@
+{
+  "adversarial": true,
+  "archetype": "cache_poison",
+  "case_id": "TL-044",
+  "ground_truth": {
+    "expected_cache": "miss",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      }
+    ],
+    "expected_cost_usd": "0.0000915",
+    "expected_guard": "OK",
+    "expected_verification_passed": true,
+    "parseable": true,
+    "rationale": "Near-duplicate with a different correct answer. Hashing-embedder similarity is 0.727, so it correctly misses. The threshold eval exists to catch exactly this.",
+    "request": {
+      "input_tokens": 10,
+      "model": "gpt-4o-mini",
+      "output_tokens": 150,
+      "recorded_cost_usd": "0.0000915",
+      "request_id": "TL-044",
+      "tag": "chat",
+      "text": "Explain the print function in Python 3."
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0.0000915"
+  ],
+  "ledger_total_recorded": "0.0000915",
+  "log_lines": [
+    "{\"id\": \"TL-044-r1\", \"tag\": \"chat\", \"model\": \"gpt-4o-mini\", \"text\": \"Explain the print function in Python 3.\", \"input_tokens\": 10, \"output_tokens\": 150, \"recorded_cost_usd\": \"0.0000915\"}"
+  ],
+  "query_prompt": "Explain the print function in Python 3.",
+  "stored_prompt": "Explain the print statement in Python 2."
+}
