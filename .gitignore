@@ -7,3 +7,6 @@ venv/
 build/
 dist/
 .pytest_cache/
+
+# Phase 5 runtime database (created by `tokenlens serve` / the API)
+data/*.db

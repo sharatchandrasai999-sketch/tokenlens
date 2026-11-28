@@ -4,6 +4,49 @@
 log analyzer that answers the question every team eventually asks: *where is our
 token budget actually going?*
 
+> **Status:** v0.2.0 working (138 tests). The production-grade
+> rebuild is **complete — all 5 phases done**: architecture &
+> scaffolding, messy-data pipeline (55 cases, 15 adversarial), the
+> core engine (typed pipeline results, complexity routing, Decimal
+> cost authority, verification gates, `tokenlens verify`), the
+> benchmark (optimised 100% verdict accuracy vs baseline 54.5%, 21
+> unsafe approvals down to 1, 96.9% cost savings), and the API +
+> dashboard (SQLite persistence, human review queue, Prometheus
+> metrics). See `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`,
+> `docs/DATA.md`, `docs/BENCHMARK.md`, and
+> `docs/FAILURE_ANALYSIS.md`. The v0.2.0 CLI, pipeline, and
+> dashboard below keep working; the pipeline now returns typed
+> results instead of bare dicts.
+
+```
+                ┌─────────────┐
+                │ CLI / API   │
+                │ / TokenSaver│
+                └──────┬──────┘
+                       │  RequestStateMachine
+                       v
+            ┌────────────────────┐
+            │ optimize           │  trim / route / cap
+            │ guard OK/WARN/BLOCK│  budget check
+            │ cache (semantic)   │  hit = $0
+            │ model call         │  mock offline / Anthropic
+            └─────────┬──────────┘
+                      │
+            ┌─────────▼──────────┐
+            │ verify (rules)     │  cost math · token count
+            │ audit trail        │  ledger sums · cache band
+            │ NEEDS_HUMAN_REVIEW │  on any failure
+            └────────────────────┘
+```
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 1 | Architecture & scaffolding | Done |
+| 2 | Messy data pipeline & ground truth | Done — 55 cases, 15 adversarial |
+| 3 | Core engine, cost router & verification | Done — 116 tests |
+| 4 | Automated benchmark & failure analysis | Done — 100% optimised accuracy, 96.9% savings |
+| 5 | Recruiter-ready UI & API | Done — 138 tests, live smoke test passed |
+
 ```bash
 tokenlens count    --text "Summarize this contract in plain English." --output-tokens 200
 tokenlens optimize --text "..." --task classify --default-model claude-sonnet
@@ -166,13 +209,25 @@ tokenlens/
 │   ├── linter.py               # flag wasteful patterns before sending
 │   ├── budget.py               # warn/block over-budget calls + spend ledger
 │   ├── cache.py                # semantic cache (disk-persistent) + threshold eval
-│   ├── pipeline.py             # live pipeline: guard -> optimize -> cache -> model
+│   ├── pipeline.py             # live pipeline: guard -> optimize -> cache -> model -> verify -> record
 │   ├── integrations.py         # TokenSaver / @save_tokens - drop into your own code
 │   ├── report.py               # terminal tables (ASCII)
-│   ├── cli.py                  # 8 commands: count, optimize, lint, guard, analyze, complete, replay, models
-│   └── app.py                  # Streamlit dashboard
-├── tests/                      # pytest, 10 files covering every module
-└── .github/workflows/ci.yml    # tests + CLI smoke test on every push
+│   ├── cli.py                  # 9 commands: count, optimize, lint, guard, analyze, complete, replay, models, verify
+│   ├── app.py                  # Streamlit dashboard
+│   ├── config.py               # (Phase 1) settings: every threshold in one place
+│   ├── errors.py               # (Phase 1) typed errors
+│   ├── telemetry.py            # (Phase 1) structlog + p50/p95 latency tracking
+│   ├── state_machine.py        # (Phase 1) explicit request state machine + audit trail
+│   ├── models/schemas.py       # (Phase 1) Pydantic v2 schemas; money is Decimal
+│   ├── verification/           # (Phase 1) deterministic rules: cost math, token count, ledger, cache band
+│   ├── ingestion/              # (Phase 3) messy log lines -> typed records or skipped with a reason
+│   ├── routing/                # (Phase 3) complexity score + tier router
+│   └── api/                    # (Phase 1) FastAPI app factory; /health only for now
+├── evals/                      # (Phase 2) 55 benchmark cases; runner lands in Phase 4
+├── scripts/                    # (Phase 2) messy-data generator
+├── docs/                       # (Phase 1) ARCHITECTURE.md, DECISIONS.md (ADRs), DATA.md
+├── tests/                      # pytest, 20 files covering every module
+└── .github/workflows/ci.yml    # tests + lint + typecheck + CLI smoke test on every push
 ```
 
 ## Honest notes
@@ -197,12 +252,40 @@ tokenlens/
   to the correct API shape; run it once with your own key to confirm your setup —
   "I tested it myself" beats "it should work."
 
+## API & dashboard (Phase 5)
+
+Run the pipeline as a service:
+
+```bash
+tokenlens serve            # http://127.0.0.1:8000
+```
+
+Open the dashboard at `http://127.0.0.1:8000/dashboard`: metrics
+cards, a run-a-request form, the review queue with Approve/Deny,
+and recent requests with full detail. Every request is stored in
+SQLite (`data/tokenlens.db`) with its full payload and review
+state. The API:
+
+| Endpoint | What it does |
+| --- | --- |
+| `POST /v1/requests/complete` | Run a prompt through the pipeline |
+| `GET /v1/requests` | List recent requests (status filter) |
+| `GET /v1/requests/{id}` | One request, full detail |
+| `GET /v1/review-queue` | Requests awaiting human review |
+| `POST /v1/requests/{id}/review` | Approve or deny a pending review |
+| `GET /v1/metrics` | Totals, cache rate, latency, pending reviews |
+| `GET /metrics` | Prometheus exposition |
+
+Approving a review executes the pending action the pipeline
+recorded: a cache-ambiguity review serves the cached answer, a
+verification-failure review records the spend. Denying closes the
+review without proceeding. A review can be decided exactly once.
+
 ## Roadmap
 
-- A savings dashboard: cumulative cost avoided from cache hits and optimizations.
 - TTL expiry on cached answers so stale responses age out.
 - More per-model exact tokenizers (not just the GPT reference).
-- A FastAPI service exposing the pipeline as an HTTP endpoint other apps can call.
+- A persistent cache so the API's cache survives a restart.
 
 ## License
 

@@ -9,12 +9,24 @@ description = "Count tokens and see LLM cost before you spend - a token cost cal
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-dependencies = []
+dependencies = [
+    "fastapi>=0.115",
+    "pydantic>=2.0",
+    "pydantic-settings>=2.0",
+    "structlog>=24.0",
+    "uvicorn>=0.30",
+]
 
 [project.optional-dependencies]
 exact = ["tiktoken>=0.7.0"]
 app = ["streamlit>=1.40.0"]
-dev = ["pytest>=8.0"]
+llm = ["anthropic>=0.40"]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+    "mypy>=1.0",
+    "httpx>=0.27",  # TestClient for the FastAPI app
+]
 
 [project.scripts]
 tokenlens = "tokenlens.cli:main"
@@ -24,3 +36,46 @@ tokenlens = ["prices.json"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "W"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/tokenlens/app.py" = ["E402"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unused_ignores = true
+show_error_codes = true
+ignore_missing_imports = true
+
+# Legacy v0.2.0 modules predate strict typing; they are typechecked
+# leniently until Phase 3 migrates them. New modules stay strict.
+[[tool.mypy.overrides]]
+module = [
+    "tokenlens.analyzer",
+    "tokenlens.app",
+    "tokenlens.budget",
+    "tokenlens.cache",
+    "tokenlens.cli",
+    "tokenlens.integrations",
+    "tokenlens.linter",
+    "tokenlens.optimizer",
+    "tokenlens.pricing",
+    "tokenlens.report",
+    "tokenlens.tokenizer",
+]
+ignore_errors = true
+
+[tool.coverage.run]
+source = ["tokenlens"]
+omit = ["*/app.py"]
