@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TokenLens Dashboard</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f6f4ef; color: #1c1a17; }
+  header { background: #1c1a17; color: #f6f4ef; padding: 18px 24px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; color: #b8b2a7; font-size: 14px; }
+  main { max-width: 1080px; margin: 0 auto; padding: 20px 24px 60px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .card { background: #fff; border: 1px solid #e3ded4; border-radius: 12px; padding: 14px 16px; }
+  .card .label { font-size: 12px; color: #6b655a; text-transform: uppercase; letter-spacing: 0.04em; }
+  .card .value { font-size: 26px; font-weight: 650; margin-top: 4px; }
+  section { background: #fff; border: 1px solid #e3ded4; border-radius: 12px; padding: 18px; margin-bottom: 20px; }
+  h2 { margin: 0 0 12px; font-size: 17px; }
+  textarea, input, select { width: 100%; padding: 9px 10px; border: 1px solid #d5cfc2; border-radius: 8px; font: inherit; margin-bottom: 10px; }
+  button { background: #1c1a17; color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; font: inherit; cursor: pointer; }
+  button.approve { background: #1e6b3a; }
+  button.deny { background: #9b2c2c; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #efece6; vertical-align: top; }
+  th { color: #6b655a; font-weight: 600; }
+  .status { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .status.ok { background: #e3f2e7; color: #1e6b3a; }
+  .status.cached { background: #e0eef7; color: #1d5a80; }
+  .status.blocked { background: #fbe9e9; color: #9b2c2c; }
+  .status.needs_human_review { background: #fdf3d7; color: #8a6d00; }
+  .muted { color: #6b655a; font-size: 13px; }
+  pre { background: #f6f4ef; border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 13px; white-space: pre-wrap; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  #result { margin-top: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>TokenLens</h1>
+  <p>Count tokens and see LLM cost before you spend. Every request is verified; anything unsure goes to a human.</p>
+</header>
+<main>
+  <div class="cards" id="cards"></div>
+
+  <section>
+    <h2>Run a request</h2>
+    <textarea id="prompt" rows="3" placeholder="Type a prompt...">What is the capital of France?</textarea>
+    <div class="row">
+      <select id="task">
+        <option>chat</option><option>classify</option><option>extract</option>
+        <option>summarize</option><option>reason</option><option>code</option>
+      </select>
+      <input id="output_tokens" type="number" placeholder="Output tokens (optional)">
+    </div>
+    <button id="run">Run through the pipeline</button>
+    <div id="result"></div>
+  </section>
+
+  <section>
+    <h2>Review queue <span class="muted" id="queue-count"></span></h2>
+    <div id="queue"></div>
+  </section>
+
+  <section>
+    <h2>Recent requests</h2>
+    <div id="recent"></div>
+  </section>
+</main>
+<script>
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function statusBadge(s) { return `<span class="status ${esc(s)}">${esc(s.replaceAll("_", " "))}</span>`; }
+
+async function loadMetrics() {
+  const m = await api("/v1/metrics");
+  document.getElementById("cards").innerHTML = [
+    ["Requests", m.total_requests],
+    ["Total cost", "$" + Number(m.total_cost_usd).toFixed(5)],
+    ["Saved by cache", "$" + Number(m.total_saved_usd).toFixed(5)],
+    ["Cache hit rate", (m.cache_hit_rate * 100).toFixed(0) + "%"],
+    ["Pending reviews", m.reviews_pending],
+    ["p95 latency", m.latency_p95_ms + " ms"],
+  ].map(([l, v]) => `<div class="card"><div class="label">${l}</div><div class="value">${v}</div></div>`).join("");
+}
+
+async function loadQueue() {
+  const q = await api("/v1/review-queue");
+  document.getElementById("queue-count").textContent = q.length ? `(${q.length} waiting)` : "(empty)";
+  if (!q.length) { document.getElementById("queue").innerHTML = `<p class="muted">Nothing waiting. Ambiguous cache hits and failed verifications land here.</p>`; return; }
+  document.getElementById("queue").innerHTML = `<table><tr><th>Request</th><th>Reason</th><th>Candidate answer</th><th>Reviewer</th><th></th></tr>` +
+    q.map(r => `<tr>
+      <td><code>${esc(r.request_id)}</code><br><span class="muted">${esc(r.prompt.slice(0, 80))}</span></td>
+      <td>${esc(r.review_reason)}</td>
+      <td>${esc((r.response || "—").slice(0, 120))}</td>
+      <td><input id="rev-${r.request_id}" placeholder="Your name" style="width:120px"></td>
+      <td><button class="approve" onclick="decide('${r.request_id}', 'approve')">Approve</button>
+      <button class="deny" onclick="decide('${r.request_id}', 'deny')">Deny</button></td>
+    </tr>`).join("") + `</table>`;
+}
+
+async function decide(id, decision) {
+  const reviewer = document.getElementById("rev-" + id).value.trim() || "reviewer";
+  await api(`/v1/requests/${id}/review`, {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({decision, reviewer}),
+  });
+  await refresh();
+}
+
+async function loadRecent() {
+  const rows = await api("/v1/requests?limit=15");
+  if (!rows.length) { document.getElementById("recent").innerHTML = `<p class="muted">No requests yet. Run one above.</p>`; return; }
+  document.getElementById("recent").innerHTML = `<table><tr><th>ID</th><th>Status</th><th>Model</th><th>Cost</th><th>Latency</th></tr>` +
+    rows.map(r => `<tr>
+      <td><a href="#" onclick="showDetail('${r.request_id}'); return false;"><code>${esc(r.request_id)}</code></a></td>
+      <td>${statusBadge(r.status)}</td><td>${esc(r.model)}</td>
+      <td>$${Number(r.cost_usd).toFixed(5)}</td><td>${r.latency_ms.toFixed(1)} ms</td>
+    </tr>`).join("") + `</table><div id="detail"></div>`;
+}
+
+async function showDetail(id) {
+  const r = await api(`/v1/requests/${id}`);
+  document.getElementById("detail").innerHTML = `<h3 style="margin-top:16px">Detail: <code>${esc(id)}</code></h3><pre>${esc(JSON.stringify(r, null, 2))}</pre>`;
+}
+
+document.getElementById("run").addEventListener("click", async () => {
+  const prompt = document.getElementById("prompt").value;
+  const task = document.getElementById("task").value;
+  const out = document.getElementById("output_tokens").value;
+  const body = {prompt, task};
+  if (out) body.output_tokens = Number(out);
+  const res = await api("/v1/requests/complete", {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body),
+  });
+  document.getElementById("result").innerHTML =
+    `<p>${statusBadge(res.status)} &nbsp; model <b>${esc(res.model)}</b> &nbsp; cost $${Number(res.cost_usd).toFixed(5)} &nbsp; ${res.latency_ms.toFixed(1)} ms</p>` +
+    (res.response ? `<pre>${esc(res.response)}</pre>` : "") +
+    (res.reason ? `<p class="muted">${esc(res.reason)}</p>` : "");
+  await refresh();
+});
+
+async function refresh() { await loadMetrics(); await loadQueue(); await loadRecent(); }
+refresh();
+setInterval(refresh, 10000);
+</script>
+</body>
+</html>
