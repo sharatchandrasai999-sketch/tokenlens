@@ -1,4 +1,5 @@
 """Tests for CLI input handling."""
+
 import argparse
 
 from tokenlens.cli import _text_from
@@ -32,10 +33,10 @@ def test_text_from_reads_file(capsys, tmp_path):
     assert capsys.readouterr().err == ""
 
 
-import pytest
+import pytest  # noqa: E402
 
-from tokenlens import __version__
-from tokenlens.cli import main
+from tokenlens import __version__  # noqa: E402
+from tokenlens.cli import main  # noqa: E402
 
 
 def test_version_flag(capsys):
