@@ -1,0 +1,44 @@
+{
+  "adversarial": false,
+  "archetype": "clean",
+  "case_id": "TL-007",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      }
+    ],
+    "expected_cost_usd": "0.0000368",
+    "expected_guard": "OK",
+    "expected_verification_passed": true,
+    "parseable": true,
+    "rationale": "Well-formed line; recorded cost matches recomputation.",
+    "request": {
+      "input_tokens": 21,
+      "model": "claude-haiku",
+      "output_tokens": 5,
+      "recorded_cost_usd": "0.0000368",
+      "request_id": "TL-007",
+      "tag": "classify",
+      "text": "Classify this ticket: 'My invoice shows a charge I do not recognize from last Tuesday.'"
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0.0000368"
+  ],
+  "ledger_total_recorded": "0.0000368",
+  "log_lines": [
+    "{\"id\": \"TL-007-r1\", \"tag\": \"classify\", \"model\": \"claude-haiku\", \"text\": \"Classify this ticket: 'My invoice shows a charge I do not recognize from last Tuesday.'\", \"input_tokens\": 21, \"output_tokens\": 5, \"recorded_cost_usd\": \"0.0000368\"}"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

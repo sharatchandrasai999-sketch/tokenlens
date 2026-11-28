@@ -1,0 +1,23 @@
+{
+  "adversarial": false,
+  "archetype": "malformed",
+  "case_id": "TL-017",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [],
+    "expected_cost_usd": null,
+    "expected_guard": "REVIEW",
+    "expected_verification_passed": false,
+    "parseable": false,
+    "rationale": "broken JSON: truncated line. The line is not JSON at all; the analyzer skips it and reports the line number.",
+    "request": null,
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [],
+  "ledger_total_recorded": null,
+  "log_lines": [
+    "{\"id\": \"x\", \"model\": \"gpt-4o-mini\", \"text\": \"Explain the difference"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

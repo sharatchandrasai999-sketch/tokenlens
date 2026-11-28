@@ -1,0 +1,44 @@
+{
+  "adversarial": false,
+  "archetype": "clean",
+  "case_id": "TL-003",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      }
+    ],
+    "expected_cost_usd": "0.0022740",
+    "expected_guard": "OK",
+    "expected_verification_passed": true,
+    "parseable": true,
+    "rationale": "Well-formed line; recorded cost matches recomputation.",
+    "request": {
+      "input_tokens": 8,
+      "model": "claude-sonnet",
+      "output_tokens": 150,
+      "recorded_cost_usd": "0.0022740",
+      "request_id": "TL-003",
+      "tag": "chat",
+      "text": "What is the capital of France?"
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0.0022740"
+  ],
+  "ledger_total_recorded": "0.0022740",
+  "log_lines": [
+    "{\"id\": \"TL-003-r1\", \"tag\": \"chat\", \"model\": \"claude-sonnet\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 150, \"recorded_cost_usd\": \"0.0022740\"}"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

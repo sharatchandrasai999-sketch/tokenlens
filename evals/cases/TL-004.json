@@ -1,0 +1,44 @@
+{
+  "adversarial": false,
+  "archetype": "clean",
+  "case_id": "TL-004",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      }
+    ],
+    "expected_cost_usd": "0.0006140",
+    "expected_guard": "OK",
+    "expected_verification_passed": true,
+    "parseable": true,
+    "rationale": "Well-formed line; recorded cost matches recomputation.",
+    "request": {
+      "input_tokens": 28,
+      "model": "gpt-3.5-turbo",
+      "output_tokens": 400,
+      "recorded_cost_usd": "0.0006140",
+      "request_id": "TL-004",
+      "tag": "code",
+      "text": "Explain what this function does: def retry(fn, attempts=3): for i in range(attempts): try: return fn() except Exception: continue"
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0.0006140"
+  ],
+  "ledger_total_recorded": "0.0006140",
+  "log_lines": [
+    "{\"id\": \"TL-004-r1\", \"tag\": \"code\", \"model\": \"gpt-3.5-turbo\", \"text\": \"Explain what this function does: def retry(fn, attempts=3): for i in range(attempts): try: return fn() except Exception: continue\", \"input_tokens\": 28, \"output_tokens\": 400, \"recorded_cost_usd\": \"0.0006140\"}"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

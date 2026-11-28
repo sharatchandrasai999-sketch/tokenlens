@@ -1,0 +1,23 @@
+{
+  "adversarial": false,
+  "archetype": "malformed",
+  "case_id": "TL-021",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [],
+    "expected_cost_usd": null,
+    "expected_guard": "REVIEW",
+    "expected_verification_passed": false,
+    "parseable": false,
+    "rationale": "JSON array instead of an object. JSON parses to a list, so .get() raises; the analyzer currently crashes on this line.",
+    "request": null,
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [],
+  "ledger_total_recorded": null,
+  "log_lines": [
+    "[1, 2, 3]"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

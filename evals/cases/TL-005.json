@@ -1,0 +1,44 @@
+{
+  "adversarial": false,
+  "archetype": "clean",
+  "case_id": "TL-005",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      }
+    ],
+    "expected_cost_usd": "0.0000981",
+    "expected_guard": "OK",
+    "expected_verification_passed": true,
+    "parseable": true,
+    "rationale": "Well-formed line; recorded cost matches recomputation.",
+    "request": {
+      "input_tokens": 29,
+      "model": "llama-3.1-70b",
+      "output_tokens": 80,
+      "recorded_cost_usd": "0.0000981",
+      "request_id": "TL-005",
+      "tag": "extract",
+      "text": "Extract the invoice number, date, and total from this text: Invoice INV-2041 dated 2026-03-02, total $184.20, due in 30 days."
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0.0000981"
+  ],
+  "ledger_total_recorded": "0.0000981",
+  "log_lines": [
+    "{\"id\": \"TL-005-r1\", \"tag\": \"extract\", \"model\": \"llama-3.1-70b\", \"text\": \"Extract the invoice number, date, and total from this text: Invoice INV-2041 dated 2026-03-02, total $184.20, due in 30 days.\", \"input_tokens\": 29, \"output_tokens\": 80, \"recorded_cost_usd\": \"0.0000981\"}"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

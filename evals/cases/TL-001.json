@@ -1,0 +1,44 @@
+{
+  "adversarial": false,
+  "archetype": "clean",
+  "case_id": "TL-001",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      }
+    ],
+    "expected_cost_usd": "0.0004645",
+    "expected_guard": "OK",
+    "expected_verification_passed": true,
+    "parseable": true,
+    "rationale": "Well-formed line; recorded cost matches recomputation.",
+    "request": {
+      "input_tokens": 29,
+      "model": "gpt-3.5-turbo",
+      "output_tokens": 300,
+      "recorded_cost_usd": "0.0004645",
+      "request_id": "TL-001",
+      "tag": "summarize",
+      "text": "Summarize this release note: version 2.4 adds SSO, fixes the CSV export timeout, and deprecates the v1 API on June 1."
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0.0004645"
+  ],
+  "ledger_total_recorded": "0.0004645",
+  "log_lines": [
+    "{\"id\": \"TL-001-r1\", \"tag\": \"summarize\", \"model\": \"gpt-3.5-turbo\", \"text\": \"Summarize this release note: version 2.4 adds SSO, fixes the CSV export timeout, and deprecates the v1 API on June 1.\", \"input_tokens\": 29, \"output_tokens\": 300, \"recorded_cost_usd\": \"0.0004645\"}"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

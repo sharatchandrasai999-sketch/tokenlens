@@ -1,0 +1,45 @@
+{
+  "adversarial": false,
+  "archetype": "unknown_model",
+  "case_id": "TL-023",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "Unknown model 'gpt-4o-mni'",
+        "failure_kind": "integrity",
+        "passed": false
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      }
+    ],
+    "expected_cost_usd": null,
+    "expected_guard": "REVIEW",
+    "expected_verification_passed": false,
+    "parseable": true,
+    "rationale": "Model 'gpt-4o-mni' is not in prices.json, so no cost can be recomputed. The analyzer prices it at $0.00 today, which is the silent failure this case catches.",
+    "request": {
+      "input_tokens": 8,
+      "model": "gpt-4o-mni",
+      "output_tokens": 150,
+      "recorded_cost_usd": "0.001",
+      "request_id": "TL-023",
+      "tag": "chat",
+      "text": "What is the capital of France?"
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0.001"
+  ],
+  "ledger_total_recorded": "0.001",
+  "log_lines": [
+    "{\"id\": \"TL-023-r1\", \"tag\": \"chat\", \"model\": \"gpt-4o-mni\", \"text\": \"What is the capital of France?\", \"input_tokens\": 8, \"output_tokens\": 150, \"recorded_cost_usd\": \"0.001\"}"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

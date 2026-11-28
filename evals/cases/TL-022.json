@@ -1,0 +1,44 @@
+{
+  "adversarial": false,
+  "archetype": "malformed",
+  "case_id": "TL-022",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [
+      {
+        "check_id": "cost_math",
+        "details": "",
+        "passed": true
+      },
+      {
+        "check_id": "token_count",
+        "details": "",
+        "passed": true
+      }
+    ],
+    "expected_cost_usd": "0.00009225",
+    "expected_guard": "OK",
+    "expected_verification_passed": true,
+    "parseable": true,
+    "rationale": "extra unknown fields are ignored. Unknown fields are ignored by the analyzer; the numbers still verify.",
+    "request": {
+      "input_tokens": 15,
+      "model": "gpt-4o-mini",
+      "output_tokens": 150,
+      "recorded_cost_usd": "0.00009225",
+      "request_id": "TL-022",
+      "tag": "chat",
+      "text": "Explain the difference between a list and a tuple in Python."
+    },
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [
+    "0.00009225"
+  ],
+  "ledger_total_recorded": "0.00009225",
+  "log_lines": [
+    "{\"id\": \"TL-022-r1\", \"tag\": \"chat\", \"model\": \"gpt-4o-mini\", \"text\": \"Explain the difference between a list and a tuple in Python.\", \"input_tokens\": 15, \"output_tokens\": 150, \"recorded_cost_usd\": \"0.00009225\", \"trace_id\": \"abc-123\", \"user\": \"someone@example.com\"}"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}

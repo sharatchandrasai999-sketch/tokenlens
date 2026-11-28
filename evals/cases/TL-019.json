@@ -1,0 +1,23 @@
+{
+  "adversarial": false,
+  "archetype": "malformed",
+  "case_id": "TL-019",
+  "ground_truth": {
+    "expected_cache": "n/a",
+    "expected_checks": [],
+    "expected_cost_usd": null,
+    "expected_guard": "REVIEW",
+    "expected_verification_passed": false,
+    "parseable": false,
+    "rationale": "negative input_tokens. Negative tokens are nonsense; the analyzer would price a negative cost.",
+    "request": null,
+    "spent_today_usd": "0"
+  },
+  "ledger_entries": [],
+  "ledger_total_recorded": null,
+  "log_lines": [
+    "{\"id\": \"TL-019-r1\", \"tag\": \"chat\", \"model\": \"gpt-4o-mini\", \"text\": \"Explain the difference between a list and a tuple in Python.\", \"input_tokens\": -50, \"output_tokens\": 150, \"recorded_cost_usd\": \"0.00009225\"}"
+  ],
+  "query_prompt": null,
+  "stored_prompt": null
+}
