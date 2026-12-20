@@ -1,6 +1,6 @@
 # 🔎 TokenLens
 
-[![CI](https://github.com/sharatchandrasai999-sketch/tokenlens/actions/workflows/ci.yml/badge.svg)](https://github.com/sharatchandrasai999-sketch/tokenlens/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.11%2B-blue) ![License](https://img.shields.io/github/license/sharatchandrasai999-sketch/tokenlens)
+[![CI](https://github.com/sharatchandrasai999-sketch/tokenlens/actions/workflows/ci.yml/badge.svg)](https://github.com/sharatchandrasai999-sketch/tokenlens/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.10%2B-blue) ![License](https://img.shields.io/github/license/sharatchandrasai999-sketch/tokenlens)
 
 **Count tokens and see what an LLM request costs — *before* you spend.** Plus a
 log analyzer that answers the question every team eventually asks: *where is our
