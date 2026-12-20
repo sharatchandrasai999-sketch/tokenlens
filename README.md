@@ -6,6 +6,20 @@
 log analyzer that answers the question every team eventually asks: *where is our
 token budget actually going?*
 
+| | |
+|---|---|
+| ▶️ **Live demo** | [sharatchandrasai999-sketch.github.io/tokenlens](https://sharatchandrasai999-sketch.github.io/tokenlens/) (runs this repo's real Python code in your browser) |
+| 🎬 **Video** | [demo.mp4](demo.mp4), a real terminal run with no API key |
+| 💻 **Code** | this repo, `src/tokenlens/` |
+| 📏 **Proof** | `docs/BENCHMARK.md`, `docs/FAILURE_ANALYSIS.md` |
+
+| Benchmark (55 cases, 15 adversarial) | Baseline | TokenLens |
+|---|---|---|
+| Verdict accuracy | 54.5% | **100%** |
+| Unsafe approvals | 21 | **1** |
+| Cost savings | | **96.9%** |
+| Tests | | **138 passing** |
+
 > **Status:** v0.2.0 working (138 tests). The production-grade
 > rebuild is **complete — all 5 phases done**: architecture &
 > scaffolding, messy-data pipeline (55 cases, 15 adversarial), the
@@ -20,26 +34,29 @@ token budget actually going?*
 > dashboard below keep working; the pipeline now returns typed
 > results instead of bare dicts.
 
+## How it works
+
+```mermaid
+flowchart TD
+    A[CLI / API / TokenSaver] -->|RequestStateMachine| B[Optimize<br/>trim / route / cap]
+    B --> C{Budget guard}
+    C -- BLOCK --> X[Stop: over budget]
+    C -- OK / WARN --> D{Semantic cache}
+    D -- hit --> F[Answer at $0]
+    D -- miss --> E[Model call<br/>offline mock or Anthropic]
+    E --> V[Verify<br/>cost math, token count,<br/>ledger sums, cache band]
+    F --> V
+    V -- pass --> OK[Result + audit trail]
+    V -- any failure --> H[NEEDS_HUMAN_REVIEW]
 ```
-                ┌─────────────┐
-                │ CLI / API   │
-                │ / TokenSaver│
-                └──────┬──────┘
-                       │  RequestStateMachine
-                       v
-            ┌────────────────────┐
-            │ optimize           │  trim / route / cap
-            │ guard OK/WARN/BLOCK│  budget check
-            │ cache (semantic)   │  hit = $0
-            │ model call         │  mock offline / Anthropic
-            └─────────┬──────────┘
-                      │
-            ┌─────────▼──────────┐
-            │ verify (rules)     │  cost math · token count
-            │ audit trail        │  ledger sums · cache band
-            │ NEEDS_HUMAN_REVIEW │  on any failure
-            └────────────────────┘
-```
+
+| Step | What happens |
+|---|---|
+| 1. Optimize | three separately measured levers: trim structural waste, route to the cheapest adequate model, cap output length |
+| 2. Guard | estimate the cost; warn or block against per-request and daily limits |
+| 3. Cache | skip requests already answered; hit rate and false-hit rate are both measured |
+| 4. Call | offline mock by default, real Anthropic API with `--provider anthropic` |
+| 5. Verify | re-check cost math and token counts; any failure goes to human review |
 
 | Phase | Scope | Status |
 | --- | --- | --- |
@@ -71,7 +88,7 @@ A real terminal run, no API key — the exact command at the top of this page:
 
 ![TokenLens demo video](demo.mp4)
 
-Or try it live in your browser, no install: [portfolio demos](https://sharatchandrasai999-sketch.github.io/#demos)
+Or try it live in your browser, no install: [TokenLens live demo](https://sharatchandrasai999-sketch.github.io/tokenlens/)
 
 
 ---
